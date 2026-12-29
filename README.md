@@ -1,5 +1,9 @@
 # keryx
 
+<p align="center">
+  <img src="docs/images/gopher.png" alt="keryx gopher" width="280">
+</p>
+
 [![CI](https://github.com/timzifer/keryx/actions/workflows/ci.yml/badge.svg)](https://github.com/timzifer/keryx/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/timzifer/keryx.svg)](https://pkg.go.dev/github.com/timzifer/keryx)
 [![Release](https://img.shields.io/github/v/release/timzifer/keryx?sort=semver)](https://github.com/timzifer/keryx/releases)
