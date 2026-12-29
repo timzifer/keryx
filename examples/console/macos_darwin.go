@@ -9,13 +9,13 @@ import (
 
 	appnotify "github.com/timzifer/go-macapp/notify"
 
-	"github.com/timzifer/systray/notify"
+	"github.com/timzifer/keryx"
 )
 
 // platformOptions registers a category with actions and prints every
 // response.
-func platformOptions() []notify.Option {
-	return []notify.Option{notify.AppKitOptions(func(o *appnotify.Options) {
+func platformOptions() []keryx.Option {
+	return []keryx.Option{keryx.AppKitOptions(func(o *appnotify.Options) {
 		o.OnResponse = func(r appnotify.Response) { fmt.Printf("response: %+v\n", r) }
 		o.Categories = []appnotify.Category{{
 			ID: "request",
@@ -33,14 +33,14 @@ func platformOptions() []notify.Option {
 
 // requestOptions sends a notification in the "request" category, stacked
 // with the other requests.
-func requestOptions() []notify.SendOption {
-	return []notify.SendOption{
-		notify.MacOS(notify.MacOSNote{Thread: "requests"}),
-		notify.AppKitNote(func(n *appnotify.Notification) { n.Category = "request" }),
+func requestOptions() []keryx.SendOption {
+	return []keryx.SendOption{
+		keryx.MacOS(keryx.MacOSNote{Thread: "requests"}),
+		keryx.AppKitNote(func(n *appnotify.Notification) { n.Category = "request" }),
 	}
 }
 
-func listDelivered(ctx context.Context, n *notify.Notifier) {
+func listDelivered(ctx context.Context, n *keryx.Notifier) {
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 	ids, err := n.AppKit().Delivered(ctx)

@@ -1,6 +1,6 @@
 //go:build !darwin
 
-package notify
+package keryx
 
 import (
 	"context"
@@ -10,16 +10,16 @@ import (
 
 var (
 	// ErrUnsupported is returned on platforms without an implementation yet.
-	ErrUnsupported = errors.New("notify: not supported on this platform yet")
+	ErrUnsupported = errors.New("keryx: not supported on this platform yet")
 	// ErrNoBundle is returned by New on macOS when the process does not run
 	// from an application bundle with a bundle identifier.
-	ErrNoBundle = errors.New("notify: macOS notifications need an application bundle with a bundle identifier (see github.com/timzifer/go-macapp/cmd/bundle)")
+	ErrNoBundle = errors.New("keryx: macOS notifications need an application bundle with a bundle identifier (see github.com/timzifer/go-macapp/cmd/bundle)")
 	// ErrDenied is returned by Authorize when notifications are not allowed.
-	ErrDenied = errors.New("notify: notifications are not allowed for this application")
+	ErrDenied = errors.New("keryx: notifications are not allowed for this application")
 	// ErrInUse is returned by New while another Notifier is open.
-	ErrInUse = errors.New("notify: another Notifier is open")
+	ErrInUse = errors.New("keryx: another Notifier is open")
 	// ErrClosed is returned by methods of a closed Notifier.
-	ErrClosed = errors.New("notify: notifier is closed")
+	ErrClosed = errors.New("keryx: notifier is closed")
 )
 
 // SystemError is an error the platform's notification service reported.
@@ -30,7 +30,7 @@ type SystemError struct {
 }
 
 func (e *SystemError) Error() string {
-	return fmt.Sprintf("notify: %s (%s %d)", e.Message, e.Domain, e.Code)
+	return fmt.Sprintf("keryx: %s (%s %d)", e.Message, e.Domain, e.Code)
 }
 
 // platformNew and platformSend get fields with the Windows and Linux

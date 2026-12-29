@@ -1,0 +1,104 @@
+# keryx
+
+[![CI](https://github.com/timzifer/keryx/actions/workflows/ci.yml/badge.svg)](https://github.com/timzifer/keryx/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/timzifer/keryx.svg)](https://pkg.go.dev/github.com/timzifer/keryx)
+[![Release](https://img.shields.io/github/v/release/timzifer/keryx?sort=semver)](https://github.com/timzifer/keryx/releases)
+[![Go version](https://img.shields.io/github/go-mod/go-version/timzifer/keryx)](go.mod)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**Desktop notifications for Go through one small API, without cgo.** In ancient
+Greece the *keryx* was the herald who announced the news in public.
+
+> **Status: early.** Only macOS works so far. The API may change until v1.
+
+| Platform | |
+|---|---|
+| macOS | ✅ `UNUserNotificationCenter` (needs an app bundle) |
+| Windows | planned |
+| Linux, BSD | planned: `org.freedesktop.Notifications` |
+
+Platforms without a backend build fine; `New` returns `ErrUnsupported` there.
+
+```sh
+go get github.com/timzifer/keryx
+```
+
+```go
+n, err := keryx.New(keryx.Options{OnClick: func(id string) { ... }})
+if err != nil {
+    return err // macOS: keryx.ErrNoBundle unless the process runs from an .app
+}
+defer n.Close()
+err = n.Authorize(ctx) // asks the user, the first time only
+id, err := n.Send(ctx, keryx.Notification{Title: "Done", Body: "Build finished"})
+```
+
+A notification with the ID of an earlier one replaces it; `Remove` withdraws it.
+Callbacks run one at a time on a goroutine of keryx's, never on the main thread.
+
+## What only one platform knows
+
+goes in an option, which the other platforms ignore, so no build tags are
+needed:
+
+```go
+n.Send(ctx, note, keryx.MacOS(keryx.MacOSNote{
+    Level:  keryx.LevelTimeSensitive, // breaks through a Focus (needs an entitlement, see below)
+    Thread: "approvals",
+}))
+```
+
+On macOS, keryx is a thin layer over
+[`macapp/notify`](https://github.com/timzifer/go-macapp/tree/main/notify), which
+owns the notification center. For what goes beyond the portable API
+(categories, actions, text input, responses, `Delivered`), darwin builds reach
+through to it:
+
+```go
+//go:build darwin
+
+n, err := keryx.New(opts, keryx.AppKitOptions(func(o *appnotify.Options) {
+    o.Categories = []appnotify.Category{{ID: "request", Actions: []appnotify.Action{
+        {ID: "approve", Title: "Approve", Icon: "checkmark"},
+        {ID: "deny", Title: "Deny", Options: appnotify.Destructive},
+    }}}
+    o.OnResponse = func(r appnotify.Response) { ... }
+}))
+id, err := n.Send(ctx, note, keryx.AppKitNote(func(x *appnotify.Notification) { x.Category = "request" }))
+ids, err := n.AppKit().Delivered(ctx)
+```
+
+A program that is macOS only can use `macapp/notify` directly.
+
+## macOS needs a bundle
+
+macOS only delivers notifications to application bundles. For development,
+[`macapp/cmd/bundle`](https://github.com/timzifer/go-macapp/tree/main/cmd/bundle)
+wraps a binary into a minimal `.app`:
+
+```sh
+go build -o build/keryx-demo ./examples/console
+go run github.com/timzifer/go-macapp/cmd/bundle -id dev.example.keryx -o ~/Applications/KeryxDemo.app build/keryx-demo
+~/Applications/KeryxDemo.app/Contents/MacOS/keryx-demo
+```
+
+Not in `/tmp`: macOS may not register a bundle there and then refuses
+notifications without asking.
+
+`LevelTimeSensitive` needs the entitlement
+`com.apple.developer.usernotifications.time-sensitive`, and that needs a
+provisioning profile: signed ad hoc with it, macOS kills the program at launch.
+`macapp/cmd/bundle -sign IDENTITY -entitlements FILE -profile FILE` signs a
+bundle accordingly. Without the entitlement the notification arrives as an
+ordinary one.
+
+## More
+
+- keryx was the package `notify` of [systray](https://github.com/timzifer/systray) up to its v0.8.0. To
+  move, change the import path and `notify.` to `keryx.`; nothing else changed.
+- Design: [docs/design.md](docs/design.md). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
+  Security: [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE)

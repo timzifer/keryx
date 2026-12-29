@@ -1,6 +1,6 @@
 //go:build darwin
 
-package notify
+package keryx
 
 import (
 	"context"

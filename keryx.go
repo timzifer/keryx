@@ -1,7 +1,7 @@
-// Package notify shows desktop notifications through one small API for
+// Package keryx shows desktop notifications through one small API for
 // every platform. It builds without cgo.
 //
-//	n, err := notify.New(notify.Options{OnClick: func(id string) { ... }})
+//	n, err := keryx.New(keryx.Options{OnClick: func(id string) { ... }})
 //	if err != nil {
 //		return err // macOS: ErrNoBundle unless the process runs from an .app
 //	}
@@ -9,7 +9,7 @@
 //	if err := n.Authorize(ctx); err != nil {
 //		return err
 //	}
-//	id, err := n.Send(ctx, notify.Notification{Title: "Done", Body: "Build finished"})
+//	id, err := n.Send(ctx, keryx.Notification{Title: "Done", Body: "Build finished"})
 //
 // # Platforms
 //
@@ -27,13 +27,13 @@
 // small. Options for a platform are accepted everywhere and ignored on the
 // others, so no build tags are needed:
 //
-//	n.Send(ctx, note, notify.MacOS(notify.MacOSNote{Level: notify.LevelTimeSensitive, Thread: "approvals"}))
+//	n.Send(ctx, note, keryx.MacOS(keryx.MacOSNote{Level: keryx.LevelTimeSensitive, Thread: "approvals"}))
 //
 // For everything macapp/notify offers (categories, actions, text input,
 // responses, Delivered), darwin builds also have AppKitOptions, AppKitNote
 // and Notifier.AppKit; code that uses them needs a darwin build tag. A
 // program that is macOS only can as well use macapp/notify directly.
-package notify
+package keryx
 
 import (
 	"context"
