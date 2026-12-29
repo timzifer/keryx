@@ -96,6 +96,18 @@ provisioning profile: signed ad hoc with it, macOS kills the program at launch.
 bundle accordingly. Without the entitlement the notification arrives as an
 ordinary one.
 
+## Related modules
+
+Small modules for desktop programs in Go. Each can be used on its own, builds without cgo and is under MIT.
+
+| Module | What |
+|---|---|
+| [systray](https://github.com/timzifer/systray) | A system tray icon with a menu, for macOS and Windows |
+| [argos](https://github.com/timzifer/argos) | Sleep, wake, display, lock and screen saver events on macOS, Windows and Linux |
+| [go-macapp](https://github.com/timzifer/go-macapp) | Your program as macOS sees it: `NSApp`, main loop, menus, bundle, start at login |
+| [go-mactrust](https://github.com/timzifer/go-mactrust) | Secure Enclave, keychain, socket peers and code signatures on macOS |
+| [go-objc](https://github.com/timzifer/go-objc) | The Objective-C runtime: checked binding tables, classes made in Go |
+
 ## More
 
 - keryx was the package `notify` of [systray](https://github.com/timzifer/systray) up to its v0.8.0. To
