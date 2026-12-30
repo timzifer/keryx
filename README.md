@@ -13,12 +13,12 @@
 **Desktop notifications for Go through one small API, without cgo.** In ancient
 Greece the *keryx* was the herald who announced the news in public.
 
-> **Status: early.** Only macOS works so far. The API may change until v1.
+> **Status: early.** macOS and Windows work so far. The API may change until v1.
 
 | Platform | |
 |---|---|
 | macOS | ✅ `UNUserNotificationCenter` (needs an app bundle) |
-| Windows | planned |
+| Windows | ✅ toast notifications through WinRT, nothing to install |
 | Linux, BSD | planned: `org.freedesktop.Notifications` |
 
 Platforms without a backend build fine; `New` returns `ErrUnsupported` there.
@@ -51,6 +51,23 @@ n.Send(ctx, note, keryx.MacOS(keryx.MacOSNote{
     Thread: "approvals",
 }))
 ```
+
+On Windows a program that is not installed as a package has to say who it is.
+`New` registers that for the current user:
+
+```go
+n, err := keryx.New(opts, keryx.Windows(keryx.WindowsApp{
+    ID:   "Example.Backup", // the AppUserModelID
+    Name: "Backup",         // shown above the notifications and in the settings
+    Icon: `C:\Program Files\Backup\backup.png`,
+}))
+```
+
+Without it, keryx makes an ID from the path of the program and takes the name
+of the executable. The registration, under
+`HKCU\Software\Classes\AppUserModelId`, stays after `Close`, because
+notifications may still be in the list; an uninstaller can delete it. Clicks
+are reported while the Notifier that sent the notification is open.
 
 On macOS, keryx is a thin layer over
 [`macapp/notify`](https://github.com/timzifer/go-macapp/tree/main/notify), which

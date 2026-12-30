@@ -1,5 +1,5 @@
 // Command console sends notifications for the letters typed into the
-// terminal. macOS only shows notifications for an application bundle, so
+// terminal. On Windows go run ./examples/console is all it takes. macOS only shows notifications for an application bundle, so
 // build and wrap it, and start the binary inside:
 //
 //	go build -o build/keryx-demo ./examples/console
@@ -48,7 +48,7 @@ func main() {
 func app(ctx context.Context) error {
 	n, err := keryx.New(keryx.Options{
 		OnClick: func(id string) { fmt.Println("clicked:", id) },
-	}, platformOptions()...)
+	}, append(platformOptions(), keryx.Windows(keryx.WindowsApp{ID: "keryx.demo", Name: "KeryxDemo"}))...)
 	if errors.Is(err, keryx.ErrNoBundle) {
 		return fmt.Errorf("%w\nsee the comment at the top of examples/console/main.go", err)
 	}

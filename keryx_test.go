@@ -22,12 +22,23 @@ func TestMacOSOption(t *testing.T) {
 	}
 }
 
-// TestNewWithoutPlatform: a test binary is no bundle on macOS, and other
-// platforms have no backend yet. Both refuse cleanly.
+func TestWindowsOption(t *testing.T) {
+	var cfg newConfig
+	Windows(WindowsApp{ID: "Example.App", Name: "Example"}).apply(&cfg)
+	if cfg.windows == nil || cfg.windows.ID != "Example.App" || cfg.windows.Name != "Example" {
+		t.Errorf("Windows option: %+v", cfg.windows)
+	}
+}
+
+// TestNewWithoutPlatform: a test binary is no bundle on macOS, and Linux and BSD have no backend
+// yet. Both refuse cleanly. For Windows see keryx_windows_test.go.
 func TestNewWithoutPlatform(t *testing.T) {
 	want := ErrUnsupported
-	if runtime.GOOS == "darwin" {
+	switch runtime.GOOS {
+	case "darwin":
 		want = ErrNoBundle
+	case "windows":
+		t.Skip("Windows has a backend")
 	}
 	n, err := New(Options{}, Option{}) // a zero Option is ignored
 	if !errors.Is(err, want) {
