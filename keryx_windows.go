@@ -39,9 +39,10 @@ var (
 // group is the group of all notifications of keryx: Windows finds one by tag and group.
 const group = "keryx"
 
-type platformNew struct{}
+// platformNew and platformSend have fields on macOS only.
+type platformNew struct{} //nolint:unused // see above
 
-type platformSend struct{}
+type platformSend struct{} //nolint:unused // see above
 
 type platformNotifier struct {
 	app      string        // the AppUserModelID; empty in a packaged program
