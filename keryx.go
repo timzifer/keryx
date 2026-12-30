@@ -19,6 +19,10 @@
 // github.com/timzifer/go-macapp/cmd/bundle wraps a binary into a minimal .app
 // for development. The user has to allow notifications once; Authorize asks.
 //
+// On Windows it shows toast notifications, without anything to install. The
+// option Windows gives the name and the icon that appear with them. A click
+// is reported while the process runs.
+//
 // Other platforms return ErrUnsupported for now.
 //
 // # Platform options
@@ -60,10 +64,29 @@ type Options struct {
 	OnClick func(id string)
 }
 
-// Option is a platform option for New, such as AppKitOptions on darwin.
-// Options for Windows and Linux follow with their backends.
+// Option is a platform option for New, such as Windows, or AppKitOptions on darwin.
 type Option struct {
 	apply func(*newConfig)
+}
+
+// WindowsApp says who sends the notifications on Windows. Windows keeps this for the user, under
+// Software\Classes\AppUserModelId in the registry, also after Close, because notifications may
+// still be shown. A program that is installed as a package has all this from there, and it is
+// ignored.
+type WindowsApp struct {
+	// ID is the AppUserModelID, such as "Example.Backup": up to 128 characters without a space.
+	// Empty: the one the process has set, or else one made from the path of the program.
+	ID string
+	// Name is shown above the notifications and in the settings. Empty: the name of the
+	// executable without .exe.
+	Name string
+	// Icon is the path of an image file, such as a PNG. Empty: Windows shows a symbol of its own.
+	Icon string
+}
+
+// Windows sets who sends the notifications on Windows. Other platforms ignore it.
+func Windows(a WindowsApp) Option {
+	return Option{apply: func(c *newConfig) { c.windows = &a }}
 }
 
 // SendOption is a platform option for Send, such as MacOS.
@@ -74,6 +97,7 @@ type SendOption struct {
 // newConfig and sendConfig collect the options. Each backend reads its own
 // part; on a platform without a backend nothing reads them yet.
 type newConfig struct {
+	windows  *WindowsApp //nolint:unused // read by the windows backend
 	platform platformNew //nolint:unused // read by the darwin backend
 }
 
